@@ -5,10 +5,10 @@ const mongoose = require("mongoose");
 const PORT = 5000;
 const authRouter = require('./router/auth')
 const postRouter = require('./router/post')
-const connentDB = async () => {
+const connectDB = async () => {
   try {
     await mongoose.connect(
-      `mongodb+srv://quachthu390_db_user:quachthu390_db@cluster0.pikgksh.mongodb.net//mern-learnit`
+      `mongodb+srv://${process.env.DB_USERNAME}:${process.env.DB_PASSWORD}@cluster0.pikgksh.mongodb.net/moi`
     );
 
     console.log("MongoDB connected");
@@ -18,11 +18,12 @@ const connentDB = async () => {
   }
 };
 
-connentDB();
+connectDB();
 
 app.use (express.json());
 app.use("/api/auth",authRouter)
 app.use("/api/posts",postRouter)
+app.use("/api/categories", require('./router/category'))
 
 
 //mongodb+srv://quachthu390_db_user:quachthu390_db@cluster0.pikgksh.mongodb.net/mern-learnit

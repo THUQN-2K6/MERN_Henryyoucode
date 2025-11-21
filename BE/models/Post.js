@@ -21,6 +21,10 @@ const PostSchema = new Schema({
     user: {
         type: Schema.Types.ObjectId,
         ref: 'users'
+    },
+    category: {
+        type: Schema.Types.ObjectId,
+        ref: 'categories'
     }
 })
 module.exports = mongoose.model('posts' , PostSchema);

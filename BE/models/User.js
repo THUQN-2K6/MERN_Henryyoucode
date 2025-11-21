@@ -11,11 +11,25 @@ const UserSchema = new Schema({
         type: String,
         required: true
     },
-
+    email: {
+        type: String,
+        required: true,
+        unique: true
+    },
+    otp: {
+        type: String
+    },
+    otpExpires: {
+        type: Date
+    },
+    isVerified: {
+        type: Boolean,
+        default: false
+    },
     createdAt: {
         type: Date,
         default: Date.now
     }
 })
 
-mongoose.express = mongoose.model('users', UserSchema)
+module.exports = mongoose.model('users', UserSchema)

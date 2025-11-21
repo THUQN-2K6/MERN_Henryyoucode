@@ -4,13 +4,20 @@ const Post = require('../models/Post');
 const verifyToken = require('../middleware/auth');
 
 // @route get api/posts
-// @desc Create get
+// @desc Get posts
 // @access Private
 router.get('/', verifyToken, async (req, res) => {
 	try {
-		const posts = await Post.find({ user: req.userId }).populate('user', [
+        const { categoryId } = req.query;
+        let filter = { user: req.userId };
+        if (categoryId) {
+            filter.category = categoryId;
+        }
+
+		const posts = await Post.find(filter).populate('user', [
 			'username'
-		])
+		]).populate('category', ['name']);
+        
 		res.json({ success: true, posts })
 	} catch (error) {
 		console.log(error)
@@ -21,8 +28,8 @@ router.get('/', verifyToken, async (req, res) => {
 // @route POST api/posts
 // @desc Create post
 // @access Private
-router.post('/',async(req,res) => {
-    const {title, description, url, status} = req.body
+router.post('/', verifyToken, async(req,res) => {
+    const {title, description, url, status, category} = req.body
     //
     if(!title)
         return res.status(400).json({success: false, message: 'Title is required'})
@@ -32,7 +39,8 @@ router.post('/',async(req,res) => {
             description,
             url: (url.startsWith('https://')) ? url : `https://${url}`,
             status: status || 'TO LEARN',
-            user: req.userId
+            user: req.userId,
+            category
         })
         await newPost.save()
         res.json({success: true, message: 'Happy learning', post: newPost})
@@ -47,7 +55,7 @@ router.post('/',async(req,res) => {
 // @desc Update post
 // @access Private
 router.put('/:id', verifyToken, async (req, res) => {
-	const { title, description, url, status } = req.body
+	const { title, description, url, status, category } = req.body
 
 	// Simple validation
 	if (!title)
@@ -60,7 +68,8 @@ router.put('/:id', verifyToken, async (req, res) => {
 			title,
 			description: description || '',
 			url: (url.startsWith('https://') ? url : `https://${url}`) || '',
-			status: status || 'TO LEARN'
+			status: status || 'TO LEARN',
+            category
 		}
 
 		const postUpdateCondition = { _id: req.params.id, user: req.userId }
@@ -75,7 +84,7 @@ router.put('/:id', verifyToken, async (req, res) => {
 		if (!updatedPost)
 			return res.status(401).json({
 				success: false,
-				message: 'Post not found or user not authorised'
+				message: 'Post not found or user not authorized'
 			})
 
 		res.json({
@@ -101,7 +110,7 @@ router.delete('/:id', verifyToken, async (req, res) => {
 		if (!deletedPost)
 			return res.status(401).json({
 				success: false,
-				message: 'Post not found or user not authorised'
+				message: 'Post not found or user not authorized'
 			})
 
 		res.json({ success: true, post: deletedPost })
