@@ -8,7 +8,7 @@ const verifyToken = (req,res, next) => {
     .json({message: 'Access token not found'})
 
     try {
-        const decoded = jwt.veryfy(token,process.env.ACCESS_TOKEN_SECRET)
+        const decoded = jwt.verify(token,process.env.ACCESS_TOKEN_SECRET)
 
         req.userId = decoded.userId
         next();
