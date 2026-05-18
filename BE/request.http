@@ -2,9 +2,9 @@ POST http://localhost:5000/api/auth/register
 Content-Type: application/json
 
 {
-    "username":"henry2",
-    "password": "henry"
-
+    "username":"henry",
+    "password": "henry",
+     "email":"dhgd@gmail.com"
 }
 
 ###

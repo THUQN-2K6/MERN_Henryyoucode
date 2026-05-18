@@ -3,7 +3,7 @@ const express = require("express");
 const app = express();
 const mongoose = require("mongoose");
 const cors = require('cors');
-const PORT = 5000;
+const PORT = process.env.POST || 5000;
 const authRouter = require('./router/auth')
 const postRouter = require('./router/post')
 const connectDB = async () => {

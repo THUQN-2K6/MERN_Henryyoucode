@@ -2,7 +2,7 @@ import { createContext, useReducer, useEffect } from 'react'
 import { authReducer } from '../reducers/authReducer'
 import { apiUrl, LOCAL_STORAGE_TOKEN_NAME } from './constants'
 import axios from 'axios'
-import setAuthToken from '../../utils/setAuthToken'
+import setAuthToken from '../utils/setAuthToken'
 
 
 export const AuthContext = createContext()
@@ -44,14 +44,7 @@ const AuthContextProvider = ({ children }) => {
 	const loginUser = async userForm => {
 		try {
 			const response = await axios.post(`${apiUrl}/auth/login`, userForm)
-			if (response.data.success)
-				localStorage.setItem(
-					LOCAL_STORAGE_TOKEN_NAME,
-					response.data.accessToken
-				)
-
-			await loadUser()
-
+			// Không lưu token ở đây nữa vì cần verify OTP
 			return response.data
 		} catch (error) {
 			if (error.response.data) return error.response.data
@@ -63,17 +56,28 @@ const AuthContextProvider = ({ children }) => {
 	const registerUser = async userForm => {
 		try {
 			const response = await axios.post(`${apiUrl}/auth/register`, userForm)
-			if (response.data.success)
+			// Không lưu token ở đây nữa vì cần verify OTP
+			return response.data
+		} catch (error) {
+			if (error.response.data) return error.response.data
+			else return { success: false, message: error.message }
+		}
+	}
+
+	// Verify OTP
+	const verifyOtp = async (email, otp) => {
+		try {
+			const response = await axios.post(`${apiUrl}/auth/verify-otp`, { email, otp })
+			if (response.data.success) {
 				localStorage.setItem(
 					LOCAL_STORAGE_TOKEN_NAME,
 					response.data.accessToken
 				)
-
-			await loadUser()
-
+				await loadUser()
+			}
 			return response.data
 		} catch (error) {
-			if (error.response.data) return error.response.data
+			if (error.response?.data) return error.response.data
 			else return { success: false, message: error.message }
 		}
 	}
@@ -88,7 +92,7 @@ const AuthContextProvider = ({ children }) => {
 	}
 
 	// Context data
-	const authContextData = { loginUser, registerUser, logoutUser, authState }
+	const authContextData = { loginUser, registerUser, verifyOtp, logoutUser, authState }
 
 	// Return provider
 	return (

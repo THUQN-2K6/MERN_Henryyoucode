@@ -48,7 +48,7 @@ router.post('/register',async(req,res) => {
         // All good
         const hashedPassword = await argon2.hash(password)
         const otp = generateOTP();
-        const otpExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
+        const otpExpires = Date.now() + 5 * 60 * 1000; // 5 minutes
 
         const newUser = new User({
             username, 
@@ -64,7 +64,7 @@ router.post('/register',async(req,res) => {
             await sendEmail({
                 email: newUser.email,
                 subject: 'Your OTP Code',
-                message: `Your OTP code is ${otp}. It expires in 10 minutes.`
+                message: `Your OTP code is ${otp}. It expires in 5 minutes.`
             });
         } catch (emailError) {
             console.log(emailError);
@@ -72,7 +72,7 @@ router.post('/register',async(req,res) => {
              return res.status(500).json({success: false, message: 'User created but failed to send OTP'})
         }
 
-        res.json({success:true , message: 'User created successfully. OTP sent to email.'})
+        res.json({success:true , message: 'User created successfully. OTP sent to email.', email: newUser.email})
     }
     catch (error) {
         console.log(error)
@@ -103,21 +103,21 @@ router.post('/login', async (req,res) => {
         // Generate and send OTP
         const otp = generateOTP();
         user.otp = otp;
-        user.otpExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
+        user.otpExpires = Date.now() + 5 * 60 * 1000; // 5 minutes
         await user.save();
 
         try {
             await sendEmail({
                 email: user.email,
                 subject: 'Your Login OTP Code',
-                message: `Your OTP code is ${otp}. It expires in 10 minutes.`
+                message: `Your OTP code is ${otp}. It expires in 5 minutes.`
             });
         } catch (emailError) {
             console.log(emailError);
             return res.status(500).json({success: false, message: 'Failed to send OTP'})
         }
 
-        res.json({success:true , message: 'OTP sent to email. Please verify.'})
+        res.json({success:true , message: 'OTP sent to email. Please verify.', email: user.email})
 
     } catch(error) {
         console.log(error)
@@ -143,7 +143,7 @@ router.post('/verify-otp', async (req, res) => {
         }
 
         if (user.otp !== otp || user.otpExpires < Date.now()) {
-            return res.status(400).json({ success: false, message: 'Invalid or expired OTP' });
+            return res.status(400).json({ success: false, message: 'Mã OTP không hợp lệ hoặc đã hết hạn' });
         }
 
         // OTP valid
@@ -183,14 +183,14 @@ router.post('/resend-otp', async (req, res) => {
 
         const otp = generateOTP();
         user.otp = otp;
-        user.otpExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
+        user.otpExpires = Date.now() + 5 * 60 * 1000; // 5 minutes
         await user.save();
 
         try {
             await sendEmail({
                 email: user.email,
                 subject: 'Resend OTP Code',
-                message: `Your new OTP code is ${otp}. It expires in 10 minutes.`
+                message: `Your new OTP code is ${otp}. It expires in 5 minutes.`
             });
         } catch (emailError) {
             console.log(emailError);
@@ -224,14 +224,14 @@ router.post('/forgot-password', async (req, res) => {
 
         const otp = generateOTP();
         user.otp = otp;
-        user.otpExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
+        user.otpExpires = Date.now() + 5 * 60 * 1000; // 5 minutes
         await user.save();
 
         try {
             await sendEmail({
                 email: user.email,
                 subject: 'Password Reset OTP',
-                message: `Your OTP code for password reset is ${otp}. It expires in 10 minutes.`
+                message: `Your OTP code for password reset is ${otp}. It expires in 5 minutes.`
             });
         } catch (emailError) {
             console.log(emailError);
@@ -264,7 +264,7 @@ router.post('/reset-password', async (req, res) => {
         }
 
         if (user.otp !== otp || user.otpExpires < Date.now()) {
-            return res.status(400).json({ success: false, message: 'Invalid or expired OTP' });
+            return res.status(400).json({ success: false, message: 'Mã OTP không hợp lệ hoặc đã hết hạn' });
         }
 
         // OTP valid, reset password
